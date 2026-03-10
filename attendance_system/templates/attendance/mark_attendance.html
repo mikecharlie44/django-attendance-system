@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Mark Attendance - Attendance System{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">
+    <i class="bi bi-pencil-square text-primary"></i> Mark Attendance
+</h1>
+
+<!-- Selection Form -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-sliders"></i> Select Section and Date
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Section</label>
+                <select name="section" class="form-select" required>
+                    <option value="">Select a section...</option>
+                    {% for section in sections %}
+                    <option value="{{ section.id }}" {% if selected_section and selected_section.id == section.id %}selected{% endif %}>
+                        {{ section.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" 
+                       value="{{ selected_date|date:'Y-m-d' }}" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-arrow-right"></i> Load
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Attendance Marking Form -->
+{% if selected_section and students %}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="section" value="{{ selected_section.id }}">
+    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+    
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-people"></i> 
+                Mark Attendance for {{ selected_section.name }} - {{ selected_date|date:"F d, Y" }}
+            </span>
+            <div>
+                <button type="button" class="btn btn-sm btn-success" onclick="markAll('P')">
+                    <i class="bi bi-check-all"></i> Mark All Present
+                </button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="markAll('A')">
+                    <i class="bi bi-x-lg"></i> Mark All Absent
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> 
+                <strong>Note:</strong> Attendance for this date has already been marked for some students. 
+                You can update their status if needed.
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Student Name</th>
+                            <th>Mark Attendance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in students %}
+                        <tr>
+                            <td><strong>{{ item.student.roll_number }}</strong></td>
+                            <td>{{ item.student.get_full_name }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <input type="radio" 
+                                           class="btn-check" 
+                                           name="student_{{ item.student.id }}" 
+                                           id="present_{{ item.student.id }}" 
+                                           value="P"
+                                           {% if item.existing_status == 'P' %}checked{% endif %}>
+                                    <label class="btn btn-outline-success" for="present_{{ item.student.id }}">
+                                        <i class="bi bi-check-circle"></i> Present
+                                    </label>
+
+                                    <input type="radio" 
+                                           class="btn-check" 
+                                           name="student_{{ item.student.id }}" 
+                                           id="absent_{{ item.student.id }}" 
+                                           value="A"
+                                           {% if item.existing_status == 'A' %}checked{% endif %}>
+                                    <label class="btn btn-outline-danger" for="absent_{{ item.student.id }}">
+                                        <i class="bi bi-x-circle"></i> Absent
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer">
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'mark_attendance' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-save"></i> Save Attendance
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+function markAll(status) {
+    const radios = document.querySelectorAll('input[type="radio"][value="' + status + '"]');
+    radios.forEach(radio => {
+        radio.checked = true;
+    });
+}
+</script>
+
+{% elif selected_section and not students %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>No students found</strong> in section {{ selected_section.name }}.
+    Please add students to this section first.
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <i class="bi bi-info-circle fs-2 mb-3 d-block"></i>
+    <p class="mb-0">Please select a section and date above to start marking attendance.</p>
+</div>
+{% endif %}
+{% endblock %}

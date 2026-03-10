@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ section.name }} - Attendance System{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'section_list' %}">Sections</a></li>
+        <li class="breadcrumb-item active">{{ section.name }}</li>
+    </ol>
+</nav>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="bi bi-folder text-primary"></i> {{ section.name }}</h1>
+        {% if section.description %}
+        <p class="text-muted">{{ section.description }}</p>
+        {% endif %}
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'mark_attendance' %}?section={{ section.id }}" class="btn btn-success mb-2">
+            <i class="bi bi-pencil-square"></i> Mark Attendance
+        </a>
+        <a href="/admin/attendance_system/section/{{ section.id }}/change/" class="btn btn-outline-primary mb-2">
+            <i class="bi bi-pencil"></i> Edit Section
+        </a>
+    </div>
+</div>
+
+<!-- Section Information -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-info-circle"></i> Section Information</h5>
+                <hr>
+                <p><strong>Teacher:</strong> {{ section.teacher.get_full_name|default:section.teacher.username }}</p>
+                <p><strong>Total Students:</strong> {{ section.get_student_count }}</p>
+                <p><strong>Created:</strong> {{ section.created_at|date:"F d, Y" }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-graph-up"></i> Overall Statistics</h5>
+                <hr>
+                <p><strong>Average Attendance:</strong> 
+                    {% with avg_attendance=section.get_attendance_percentage %}
+                    {% if avg_attendance >= 75 %}
+                        <span class="badge bg-success">{{ avg_attendance }}%</span>
+                    {% elif avg_attendance >= 50 %}
+                        <span class="badge bg-warning">{{ avg_attendance }}%</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ avg_attendance }}%</span>
+                    {% endif %}
+                    {% endwith %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student List with Attendance -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people"></i> Students & Attendance Records</span>
+        <a href="/admin/attendance_system/student/add/?section={{ section.id }}" class="btn btn-sm btn-light">
+            <i class="bi bi-plus"></i> Add Student
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Roll No.</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Total Days</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Attendance %</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in student_stats %}
+                    <tr>
+                        <td><strong>{{ stat.student.roll_number }}</strong></td>
+                        <td>{{ stat.student.get_full_name }}</td>
+                        <td><small class="text-muted">{{ stat.student.email }}</small></td>
+                        <td>{{ stat.total_days }}</td>
+                        <td><span class="text-success">{{ stat.present_days }}</span></td>
+                        <td><span class="text-danger">{{ stat.absent_days }}</span></td>
+                        <td>
+                            <div class="progress" style="height: 25px; width: 100px;">
+                                {% if stat.percentage >= 75 %}
+                                    <div class="progress-bar bg-success" style="width: {{ stat.percentage }}%;">
+                                        {{ stat.percentage }}%
+                                    </div>
+                                {% elif stat.percentage >= 50 %}
+                                    <div class="progress-bar bg-warning" style="width: {{ stat.percentage }}%;">
+                                        {{ stat.percentage }}%
+                                    </div>
+                                {% else %}
+                                    <div class="progress-bar bg-danger" style="width: {{ stat.percentage }}%;">
+                                        {{ stat.percentage }}%
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{% url 'student_detail' stat.student.id %}" 
+                               class="btn btn-sm btn-outline-primary" 
+                               title="View Details">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            No students in this section yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

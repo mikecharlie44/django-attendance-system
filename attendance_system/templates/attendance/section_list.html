@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Sections - Attendance System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-collection text-primary"></i> All Sections</h1>
+    <a href="/admin/attendance_system/section/add/" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add New Section
+    </a>
+</div>
+
+<div class="row">
+    {% for section in sections %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-folder"></i> {{ section.name }}
+                </h5>
+                <hr>
+                <p class="mb-2">
+                    <i class="bi bi-person text-muted"></i> 
+                    <strong>Teacher:</strong> {{ section.teacher.get_full_name|default:section.teacher.username }}
+                </p>
+                <p class="mb-2">
+                    <i class="bi bi-people text-muted"></i>
+                    <strong>Students:</strong> 
+                    <span class="badge bg-primary">{{ section.student_count }}</span>
+                </p>
+                {% if section.description %}
+                <p class="text-muted small">{{ section.description|truncatewords:15 }}</p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-transparent">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'section_detail' section.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle fs-3 mb-2"></i>
+            <p class="mb-0">No sections available. Create your first section in the admin panel!</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Attendance System{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">
+    <i class="bi bi-speedometer2 text-primary"></i> Dashboard
+</h1>
+
+<!-- Overall Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="stat-card">
+            <i class="bi bi-collection fs-2"></i>
+            <h3>{{ total_sections }}</h3>
+            <p>Sections</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="bi bi-people fs-2"></i>
+            <h3>{{ total_students }}</h3>
+            <p>Students</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="bi bi-clipboard-data fs-2"></i>
+            <h3>{{ total_attendance }}</h3>
+            <p>Total Records</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="bi bi-calendar-check fs-2"></i>
+            <h3>{{ today_percentage }}%</h3>
+            <p>Today's Attendance</p>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Attendance -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-day"></i> Today's Attendance Summary
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h2 class="text-success mb-2">{{ today_present }}</h2>
+                            <p class="mb-0 text-muted">Present</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h2 class="text-danger mb-2">{{ today_absent }}</h2>
+                            <p class="mb-0 text-muted">Absent</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <h2 class="text-primary mb-2">{{ today_total }}</h2>
+                            <p class="mb-0 text-muted">Total Marked</p>
+                        </div>
+                    </div>
+                </div>
+                {% if today_total > 0 %}
+                <div class="progress mt-3" style="height: 30px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: {{ today_percentage }}%;">
+                        {{ today_percentage }}% Present
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section-wise Statistics -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-bar-chart"></i> Section-wise Attendance Statistics
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Section</th>
+                                <th>Students</th>
+                                <th>Average Attendance</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in section_stats %}
+                            <tr>
+                                <td><strong>{{ stat.section.name }}</strong></td>
+                                <td>
+                                    <span class="badge bg-info">{{ stat.student_count }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                            {% if stat.avg_attendance >= 75 %}
+                                                <div class="progress-bar bg-success" style="width: {{ stat.avg_attendance }}%;">
+                                                    {{ stat.avg_attendance }}%
+                                                </div>
+                                            {% elif stat.avg_attendance >= 50 %}
+                                                <div class="progress-bar bg-warning" style="width: {{ stat.avg_attendance }}%;">
+                                                    {{ stat.avg_attendance }}%
+                                                </div>
+                                            {% else %}
+                                                <div class="progress-bar bg-danger" style="width: {{ stat.avg_attendance }}%;">
+                                                    {{ stat.avg_attendance }}%
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="{% url 'section_detail' stat.section.id %}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No sections available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attendance Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Recent Attendance Activity
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Student</th>
+                                <th>Section</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in recent_attendance %}
+                            <tr>
+                                <td>{{ attendance.date }}</td>
+                                <td>{{ attendance.student.get_full_name }}</td>
+                                <td>{{ attendance.student.section.name }}</td>
+                                <td>
+                                    {% if attendance.status == 'P' %}
+                                        <span class="badge badge-present">Present</span>
+                                    {% else %}
+                                        <span class="badge badge-absent">Absent</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No recent activity</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

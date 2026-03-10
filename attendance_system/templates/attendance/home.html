@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Attendance System{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="display-4 fw-bold mb-3">
+        <i class="bi bi-clipboard-check text-primary"></i> 
+        Welcome to Attendance Management System
+    </h1>
+    <p class="lead text-muted">Efficiently manage student attendance across multiple sections</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="stat-card">
+            <i class="bi bi-collection fs-1 mb-3"></i>
+            <h3>{{ total_sections }}</h3>
+            <p>Total Sections</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="bi bi-people fs-1 mb-3"></i>
+            <h3>{{ total_students }}</h3>
+            <p>Total Students</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="bi bi-clipboard-data fs-1 mb-3"></i>
+            <h3>{{ total_attendance_records }}</h3>
+            <p>Attendance Records</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4"><i class="bi bi-lightning-charge text-warning"></i> Quick Actions</h3>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'mark_attendance' %}" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-pencil-square fs-1 text-primary mb-3"></i>
+                <h5>Mark Attendance</h5>
+                <p class="text-muted small mb-0">Record daily attendance</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'attendance_report' %}" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-file-earmark-text fs-1 text-success mb-3"></i>
+                <h5>View Reports</h5>
+                <p class="text-muted small mb-0">Analyze attendance data</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'section_list' %}" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-collection fs-1 text-info mb-3"></i>
+                <h5>Manage Sections</h5>
+                <p class="text-muted small mb-0">View all sections</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 mb-3">
+        <a href="{% url 'student_list' %}" class="text-decoration-none">
+            <div class="card text-center p-4">
+                <i class="bi bi-people fs-1 text-warning mb-3"></i>
+                <h5>View Students</h5>
+                <p class="text-muted small mb-0">Browse student records</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Sections -->
+{% if sections %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-collection"></i> Recent Sections
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Section Name</th>
+                                <th>Teacher</th>
+                                <th>Students</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for section in sections %}
+                            <tr>
+                                <td><strong>{{ section.name }}</strong></td>
+                                <td>{{ section.teacher.get_full_name|default:section.teacher.username }}</td>
+                                <td>
+                                    <span class="badge bg-primary">
+                                        {{ section.get_student_count }} students
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'section_detail' section.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="{% url 'section_list' %}" class="btn btn-primary">
+                        View All Sections <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Features -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="mb-4"><i class="bi bi-star text-warning"></i> Key Features</h3>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <i class="bi bi-check-circle text-success fs-2 mb-3"></i>
+                <h5 class="card-title">Easy Attendance Marking</h5>
+                <p class="card-text text-muted">Mark attendance for entire sections with just a few clicks. Supports bulk marking and individual entries.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <i class="bi bi-graph-up text-primary fs-2 mb-3"></i>
+                <h5 class="card-title">Detailed Analytics</h5>
+                <p class="card-text text-muted">Track attendance percentages, view trends, and generate comprehensive reports for any date range.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <i class="bi bi-download text-info fs-2 mb-3"></i>
+                <h5 class="card-title">Export to CSV</h5>
+                <p class="card-text text-muted">Download attendance records as CSV files for further analysis or record keeping.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
